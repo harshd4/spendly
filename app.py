@@ -2,6 +2,12 @@ import sqlite3
 from flask import Flask, render_template, request, session, redirect, url_for, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from database.db import get_db, init_db, seed_db, create_user, get_user_by_email
+from database.queries import (
+    get_user_by_id,
+    get_summary_stats,
+    get_recent_transactions,
+    get_category_breakdown,
+)
 
 app = Flask(__name__)
 app.secret_key = "dev-secret"  # TODO: replace with os.environ.get("SECRET_KEY") in production
@@ -108,38 +114,14 @@ def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    user = {
-        "name": "Priya Sharma",
-        "email": "priya@example.com",
-        "member_since": "January 2026",
-    }
+    uid = session["user_id"]
+    user = get_user_by_id(uid)
+    if user is None:
+        abort(404)
 
-    stats = {
-        "total_spent": "₹3,55,980",
-        "transaction_count": 8,
-        "top_category": "Bills",
-    }
-
-    transactions = [
-        {"date": "15 Jun 2026", "description": "Lunch out",        "category": "Food",          "amount": "₹18.50"},
-        {"date": "13 Jun 2026", "description": "Miscellaneous",     "category": "Other",         "amount": "₹10.00"},
-        {"date": "11 Jun 2026", "description": "New shoes",         "category": "Shopping",      "amount": "₹89.99"},
-        {"date": "09 Jun 2026", "description": "Movie tickets",     "category": "Entertainment", "amount": "₹25.00"},
-        {"date": "07 Jun 2026", "description": "Pharmacy",          "category": "Health",        "amount": "₹35.00"},
-        {"date": "05 Jun 2026", "description": "Electricity bill",  "category": "Bills",         "amount": "₹120.00"},
-        {"date": "03 Jun 2026", "description": "Bus pass top-up",   "category": "Transport",     "amount": "₹15.00"},
-        {"date": "01 Jun 2026", "description": "Groceries",         "category": "Food",          "amount": "₹42.50"},
-    ]
-
-    categories = [
-        {"name": "Bills",         "total": "₹120.00", "pct": 100},
-        {"name": "Shopping",      "total": "₹89.99",  "pct": 75},
-        {"name": "Food",          "total": "₹61.00",  "pct": 51},
-        {"name": "Health",        "total": "₹35.00",  "pct": 29},
-        {"name": "Entertainment", "total": "₹25.00",  "pct": 21},
-        {"name": "Transport",     "total": "₹15.00",  "pct": 13},
-        {"name": "Other",         "total": "₹10.00",  "pct": 8},
-    ]
+    stats        = get_summary_stats(uid)
+    transactions = get_recent_transactions(uid)
+    categories   = get_category_breakdown(uid)
 
     return render_template(
         "profile.html",
