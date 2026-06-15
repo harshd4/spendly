@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    {# ---- User info card ---- #}
+    <div class="profile-header-card">
+        <div class="profile-avatar">{{ user.name[:2].upper() }}</div>
+        <div>
+            <h1 class="profile-user-name">{{ user.name }}</h1>
+            <p class="profile-user-email">{{ user.email }}</p>
+            <p class="profile-user-since">Member since {{ user.member_since }}</p>
+        </div>
+    </div>
+
+    {# ---- Summary stats ---- #}
+    <div class="profile-stats-grid">
+        <div class="stat-card">
+            <span class="stat-card-icon"><i data-lucide="credit-card"></i></span>
+            <span class="stat-card-value">{{ stats.total_spent }}</span>
+            <span class="stat-card-label">Total Spent</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card-icon"><i data-lucide="list"></i></span>
+            <span class="stat-card-value">{{ stats.transaction_count }}</span>
+            <span class="stat-card-label">Transactions</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card-icon"><i data-lucide="tag"></i></span>
+            <span class="stat-card-value">{{ stats.top_category }}</span>
+            <span class="stat-card-label">Top Category</span>
+        </div>
+    </div>
+
+    {# ---- Transaction history ---- #}
+    <div class="profile-section">
+        <h2 class="profile-section-title">Recent Transactions</h2>
+        <div class="tx-table-wrap">
+            <table class="tx-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th class="col-amount">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                    <tr>
+                        <td class="col-date">{{ tx.date }}</td>
+                        <td>{{ tx.description }}</td>
+                        <td>
+                            <span class="badge badge--{{ tx.category | lower }}">
+                                {{ tx.category }}
+                            </span>
+                        </td>
+                        <td class="col-amount">{{ tx.amount }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# ---- Category breakdown ---- #}
+    <div class="profile-section">
+        <h2 class="profile-section-title">Spending by Category</h2>
+        <div class="breakdown-list">
+            {% for cat in categories %}
+            <div class="breakdown-row">
+                <span class="breakdown-cat-name">{{ cat.name }}</span>
+                <div class="breakdown-bar-track">
+                    <div class="breakdown-bar-fill bar-fill--{{ cat.name | lower }}"
+                         style="width: {{ cat.pct }}%"></div>
+                </div>
+                <span class="breakdown-amount">{{ cat.total }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+{% endblock %}
