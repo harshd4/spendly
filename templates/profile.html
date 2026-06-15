@@ -4,6 +4,7 @@
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile-filter.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -18,6 +19,24 @@
             <p class="profile-user-email">{{ user.email }}</p>
             <p class="profile-user-since">Member since {{ user.member_since }}</p>
         </div>
+    </div>
+
+    {# ---- Date filter bar ---- #}
+    <div class="profile-filter-bar">
+        <a href="{{ url_for('profile') }}" class="filter-btn" id="btn-all-time">All Time</a>
+        <a href="#" class="filter-btn" id="btn-this-week">This Week</a>
+        <a href="#" class="filter-btn" id="btn-this-month">This Month</a>
+        <a href="#" class="filter-btn" id="btn-last-3-months">Last 3 Months</a>
+        <a href="#" class="filter-btn" id="btn-last-6-months">Last 6 Months</a>
+        <a href="#" class="filter-btn" id="btn-this-year">This Year</a>
+        <div class="filter-divider"></div>
+        <form class="filter-custom-form" method="GET" action="{{ url_for('profile') }}">
+            <span class="filter-date-label">From</span>
+            <input class="filter-date-input" type="date" name="date_from" value="{{ date_from or '' }}">
+            <span class="filter-date-label">To</span>
+            <input class="filter-date-input" type="date" name="date_to" value="{{ date_to or '' }}">
+            <button class="filter-submit-btn" type="submit">Apply</button>
+        </form>
     </div>
 
     {# ---- Summary stats ---- #}
@@ -41,7 +60,7 @@
 
     {# ---- Transaction history ---- #}
     <div class="profile-section">
-        <h2 class="profile-section-title">Recent Transactions</h2>
+        <h2 class="profile-section-title">Recent Transactions{% if date_from or date_to %}<span id="period-label"></span>{% endif %}</h2>
         <div class="tx-table-wrap">
             <table class="tx-table">
                 <thead>
@@ -94,4 +113,63 @@
 {% block scripts %}
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>lucide.createIcons();</script>
+<script>
+(function () {
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+    var today = new Date();
+    var todayStr = fmt(today);
+
+    var dow = today.getDay();
+    var mon = new Date(today);
+    mon.setDate(today.getDate() + (dow === 0 ? -6 : 1 - dow));
+    var weekFrom  = fmt(mon);
+    var monthFrom = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-01';
+    var yearFrom  = today.getFullYear() + '-01-01';
+
+    var d3 = new Date(today); d3.setMonth(d3.getMonth() - 3);
+    var d6 = new Date(today); d6.setMonth(d6.getMonth() - 6);
+    var last3From = fmt(d3);
+    var last6From = fmt(d6);
+
+    var base = '{{ url_for("profile") }}';
+    document.getElementById('btn-this-week').href    = base + '?date_from=' + weekFrom  + '&date_to=' + todayStr;
+    document.getElementById('btn-this-month').href   = base + '?date_from=' + monthFrom + '&date_to=' + todayStr;
+    document.getElementById('btn-last-3-months').href = base + '?date_from=' + last3From + '&date_to=' + todayStr;
+    document.getElementById('btn-last-6-months').href = base + '?date_from=' + last6From + '&date_to=' + todayStr;
+    document.getElementById('btn-this-year').href    = base + '?date_from=' + yearFrom  + '&date_to=' + todayStr;
+
+    var cf = {{ date_from | tojson }};
+    var ct = {{ date_to   | tojson }};
+
+    var active =
+        (!cf && !ct)                           ? 'btn-all-time'      :
+        (cf === weekFrom  && ct === todayStr)  ? 'btn-this-week'     :
+        (cf === monthFrom && ct === todayStr)  ? 'btn-this-month'    :
+        (cf === last3From && ct === todayStr)  ? 'btn-last-3-months' :
+        (cf === last6From && ct === todayStr)  ? 'btn-last-6-months' :
+        (cf === yearFrom  && ct === todayStr)  ? 'btn-this-year'     : null;
+
+    if (active) document.getElementById(active).classList.add('filter-btn--active');
+
+    var lbl = document.getElementById('period-label');
+    if (lbl) {
+        var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        function fmtLabel(iso) {
+            var parts = iso.split('-');
+            return months[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
+        }
+        var label = '';
+        if (cf && ct && cf !== ct) {
+            label = fmtLabel(cf) + ' – ' + fmtLabel(ct);
+        } else if (cf) {
+            label = fmtLabel(cf);
+        } else if (ct) {
+            label = fmtLabel(ct);
+        }
+        if (label) lbl.textContent = ' (' + label + ')';
+    }
+})();
+</script>
 {% endblock %}

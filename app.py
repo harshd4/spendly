@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 from flask import Flask, render_template, request, session, redirect, url_for, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from database.db import get_db, init_db, seed_db, create_user, get_user_by_email
@@ -8,6 +9,16 @@ from database.queries import (
     get_recent_transactions,
     get_category_breakdown,
 )
+
+def _parse_date(val):
+    if not val:
+        return None
+    try:
+        datetime.strptime(val, "%Y-%m-%d")
+        return val
+    except ValueError:
+        return None
+
 
 app = Flask(__name__)
 app.secret_key = "dev-secret"  # TODO: replace with os.environ.get("SECRET_KEY") in production
@@ -119,9 +130,12 @@ def profile():
     if user is None:
         abort(404)
 
-    stats        = get_summary_stats(uid)
-    transactions = get_recent_transactions(uid)
-    categories   = get_category_breakdown(uid)
+    date_from = _parse_date(request.args.get("date_from"))
+    date_to   = _parse_date(request.args.get("date_to"))
+
+    stats        = get_summary_stats(uid, date_from=date_from, date_to=date_to)
+    transactions = get_recent_transactions(uid, date_from=date_from, date_to=date_to)
+    categories   = get_category_breakdown(uid, date_from=date_from, date_to=date_to)
 
     return render_template(
         "profile.html",
@@ -129,6 +143,8 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        date_from=date_from,
+        date_to=date_to,
     )
 
 
