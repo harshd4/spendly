@@ -64,6 +64,9 @@
     {% if request.args.get("updated") %}
     <div class="profile-success-banner">Expense updated successfully.</div>
     {% endif %}
+    {% if request.args.get("deleted") %}
+    <div class="profile-success-banner">Expense deleted successfully.</div>
+    {% endif %}
 
     {# ---- Transaction history ---- #}
     <div class="profile-section">
@@ -93,7 +96,16 @@
                             </span>
                         </td>
                         <td class="col-amount">{{ tx.amount }}</td>
-                        <td><a href="{{ url_for('edit_expense', expense_id=tx.id) }}" class="tx-action-link">Edit</a></td>
+                        <td>
+                            <div class="tx-actions">
+                                <a href="{{ url_for('edit_expense', expense_id=tx.id) }}" class="tx-action-link">Edit</a>
+                                <form method="POST"
+                                      action="{{ url_for('delete_expense', expense_id=tx.id) }}"
+                                      class="tx-delete-form">
+                                    <button type="submit" class="tx-action-link tx-action-link--danger" title="Delete expense"><i data-lucide="trash-2"></i></button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -125,6 +137,15 @@
 {% block scripts %}
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>lucide.createIcons();</script>
+<script>
+document.querySelectorAll('.tx-delete-form').forEach(function(form) {
+    form.addEventListener('submit', function(e) {
+        if (!confirm('Delete this expense? This cannot be undone.')) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
 <script>
 (function () {
     function pad(n) { return String(n).padStart(2, '0'); }

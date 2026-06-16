@@ -92,6 +92,17 @@ def update_expense(expense_id, user_id, amount, category, date, description):
     return cursor.rowcount
 
 
+def remove_expense(expense_id, user_id):
+    conn = get_db()
+    cursor = conn.execute(
+        "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+        (expense_id, user_id),
+    )
+    conn.commit()
+    conn.close()
+    return cursor.rowcount
+
+
 def seed_db():
     conn = get_db()
     if conn.execute("SELECT 1 FROM users LIMIT 1").fetchone():

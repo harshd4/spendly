@@ -230,8 +230,36 @@
     color: var(--accent);
     text-decoration: none;
     letter-spacing: 0.03em;
+    vertical-align: middle;
 }
 .tx-action-link:hover { text-decoration: underline; }
+
+.tx-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.tx-action-link--danger {
+    color: var(--danger);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    opacity: 0.8;
+    transition: opacity 0.15s;
+}
+.tx-action-link--danger svg {
+    width: 14px;
+    height: 14px;
+}
+.tx-action-link--danger:hover {
+    opacity: 1;
+    text-decoration: none;
+}
 
 /* ------------------------------------------------------------------ */
 /* Category badges                                                     */
