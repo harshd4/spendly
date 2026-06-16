@@ -38,8 +38,9 @@ def get_summary_stats(user_id, date_from=None, date_to=None):
     count = row["cnt"] or 0
 
     top = conn.execute(
-        "SELECT category FROM expenses WHERE " + where +
-        " GROUP BY category ORDER BY SUM(amount) DESC LIMIT 1",
+        "SELECT category FROM expenses WHERE "
+        + where
+        + " GROUP BY category ORDER BY SUM(amount) DESC LIMIT 1",
         tuple(params),
     ).fetchone()
     conn.close()
@@ -64,9 +65,8 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
 
     has_filter = date_from is not None or date_to is not None
     sql = (
-        "SELECT date, description, category, amount"
-        " FROM expenses WHERE " + where +
-        " ORDER BY date DESC, id DESC"
+        "SELECT id, date, description, category, amount"
+        " FROM expenses WHERE " + where + " ORDER BY date DESC, id DESC"
     )
     if not has_filter:
         sql += " LIMIT ?"
@@ -79,12 +79,15 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     result = []
     for r in rows:
         dt = datetime.strptime(r["date"], "%Y-%m-%d")
-        result.append({
-            "date": f"{dt.day} {dt.strftime('%b %Y')}",
-            "description": r["description"],
-            "category": r["category"],
-            "amount": f"₹{r['amount']:,.2f}",
-        })
+        result.append(
+            {
+                "id": r["id"],
+                "date": f"{dt.day} {dt.strftime('%b %Y')}",
+                "description": r["description"],
+                "category": r["category"],
+                "amount": f"₹{r['amount']:,.2f}",
+            }
+        )
     return result
 
 
@@ -102,8 +105,7 @@ def get_category_breakdown(user_id, date_from=None, date_to=None):
     conn = get_db()
     rows = conn.execute(
         "SELECT category AS name, SUM(amount) AS raw_total"
-        " FROM expenses WHERE " + where +
-        " GROUP BY category ORDER BY raw_total DESC",
+        " FROM expenses WHERE " + where + " GROUP BY category ORDER BY raw_total DESC",
         tuple(params),
     ).fetchall()
     conn.close()
