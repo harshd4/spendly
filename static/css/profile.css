@@ -109,14 +109,52 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Success banner                                                      */
+/* ------------------------------------------------------------------ */
+
+.profile-success-banner {
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid #b6d1bc;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+}
+
+/* ------------------------------------------------------------------ */
 /* Section heading                                                     */
 /* ------------------------------------------------------------------ */
+
+.profile-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
 
 .profile-section-title {
     font-family: var(--font-display);
     font-size: 1.2rem;
     color: var(--ink);
-    margin-bottom: 1rem;
+    margin-bottom: 0;
+}
+
+.btn-add-expense {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--paper-card);
+    background: var(--accent);
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+}
+
+.btn-add-expense:hover {
+    opacity: 0.85;
 }
 
 /* ------------------------------------------------------------------ */

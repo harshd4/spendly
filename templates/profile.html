@@ -58,9 +58,16 @@
         </div>
     </div>
 
+    {% if request.args.get("success") %}
+    <div class="profile-success-banner">Expense added successfully.</div>
+    {% endif %}
+
     {# ---- Transaction history ---- #}
     <div class="profile-section">
-        <h2 class="profile-section-title">Recent Transactions{% if date_from or date_to %}<span id="period-label"></span>{% endif %}</h2>
+        <div class="profile-section-header">
+            <h2 class="profile-section-title">Recent Transactions{% if date_from or date_to %}<span id="period-label"></span>{% endif %}</h2>
+            <a href="{{ url_for('add_expense') }}" class="btn-add-expense">+ Add Expense</a>
+        </div>
         <div class="tx-table-wrap">
             <table class="tx-table">
                 <thead>
