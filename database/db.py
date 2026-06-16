@@ -2,7 +2,7 @@ import sqlite3
 import os
 from werkzeug.security import generate_password_hash
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'spendly.db')
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spendly.db")
 
 
 def get_db():
@@ -14,7 +14,8 @@ def get_db():
 
 def init_db():
     conn = get_db()
-    conn.executescript("""
+    conn.executescript(
+        """
         CREATE TABLE IF NOT EXISTS users (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
             name          TEXT    NOT NULL,
@@ -32,7 +33,8 @@ def init_db():
             description TEXT,
             created_at  TEXT    DEFAULT (datetime('now'))
         );
-    """)
+    """
+    )
     conn.commit()
     conn.close()
 
@@ -51,9 +53,7 @@ def create_user(name, email, password_hash):
 
 def get_user_by_email(email):
     conn = get_db()
-    user = conn.execute(
-        "SELECT * FROM users WHERE email = ?", (email,)
-    ).fetchone()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     conn.close()
     return user
 
@@ -69,6 +69,29 @@ def insert_expense(user_id, amount, category, date, description):
     conn.close()
 
 
+def get_expense_by_id(expense_id, user_id):
+    conn = get_db()
+    row = conn.execute(
+        "SELECT id, amount, category, date, description FROM expenses"
+        " WHERE id = ? AND user_id = ?",
+        (expense_id, user_id),
+    ).fetchone()
+    conn.close()
+    return row
+
+
+def update_expense(expense_id, user_id, amount, category, date, description):
+    conn = get_db()
+    cursor = conn.execute(
+        "UPDATE expenses SET amount=?, category=?, date=?, description=?"
+        " WHERE id=? AND user_id=?",
+        (amount, category, date, description, expense_id, user_id),
+    )
+    conn.commit()
+    conn.close()
+    return cursor.rowcount
+
+
 def seed_db():
     conn = get_db()
     if conn.execute("SELECT 1 FROM users LIMIT 1").fetchone():
@@ -82,14 +105,14 @@ def seed_db():
     user_id = cursor.lastrowid
 
     expenses = [
-        (user_id, 42.50,  "Food",          "2026-06-01", "Groceries"),
-        (user_id, 15.00,  "Transport",     "2026-06-03", "Bus pass top-up"),
-        (user_id, 120.00, "Bills",         "2026-06-05", "Electricity bill"),
-        (user_id, 35.00,  "Health",        "2026-06-07", "Pharmacy"),
-        (user_id, 25.00,  "Entertainment", "2026-06-09", "Movie tickets"),
-        (user_id, 89.99,  "Shopping",      "2026-06-11", "New shoes"),
-        (user_id, 10.00,  "Other",         "2026-06-13", "Miscellaneous"),
-        (user_id, 18.50,  "Food",          "2026-06-15", "Lunch out"),
+        (user_id, 42.50, "Food", "2026-06-01", "Groceries"),
+        (user_id, 15.00, "Transport", "2026-06-03", "Bus pass top-up"),
+        (user_id, 120.00, "Bills", "2026-06-05", "Electricity bill"),
+        (user_id, 35.00, "Health", "2026-06-07", "Pharmacy"),
+        (user_id, 25.00, "Entertainment", "2026-06-09", "Movie tickets"),
+        (user_id, 89.99, "Shopping", "2026-06-11", "New shoes"),
+        (user_id, 10.00, "Other", "2026-06-13", "Miscellaneous"),
+        (user_id, 18.50, "Food", "2026-06-15", "Lunch out"),
     ]
     conn.executemany(
         "INSERT INTO expenses (user_id, amount, category, date, description) VALUES (?, ?, ?, ?, ?)",

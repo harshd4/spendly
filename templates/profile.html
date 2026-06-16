@@ -61,6 +61,9 @@
     {% if request.args.get("success") %}
     <div class="profile-success-banner">Expense added successfully.</div>
     {% endif %}
+    {% if request.args.get("updated") %}
+    <div class="profile-success-banner">Expense updated successfully.</div>
+    {% endif %}
 
     {# ---- Transaction history ---- #}
     <div class="profile-section">
@@ -76,6 +79,7 @@
                         <th>Description</th>
                         <th>Category</th>
                         <th class="col-amount">Amount</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -89,6 +93,7 @@
                             </span>
                         </td>
                         <td class="col-amount">{{ tx.amount }}</td>
+                        <td><a href="{{ url_for('edit_expense', expense_id=tx.id) }}" class="tx-action-link">Edit</a></td>
                     </tr>
                     {% endfor %}
                 </tbody>
