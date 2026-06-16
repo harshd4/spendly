@@ -225,6 +225,14 @@
     font-size: 0.85rem;
 }
 
+.tx-action-link {
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+}
+.tx-action-link:hover { text-decoration: underline; }
+
 /* ------------------------------------------------------------------ */
 /* Category badges                                                     */
 /* ------------------------------------------------------------------ */
