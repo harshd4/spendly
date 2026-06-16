@@ -2,7 +2,7 @@ import sqlite3
 from datetime import datetime
 from flask import Flask, render_template, request, session, redirect, url_for, abort
 from werkzeug.security import generate_password_hash, check_password_hash
-from database.db import get_db, init_db, seed_db, create_user, get_user_by_email
+from database.db import get_db, init_db, seed_db, create_user, get_user_by_email, insert_expense
 from database.queries import (
     get_user_by_id,
     get_summary_stats,
@@ -19,6 +19,8 @@ def _parse_date(val):
     except ValueError:
         return None
 
+
+VALID_CATEGORIES = ["Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"]
 
 app = Flask(__name__)
 app.secret_key = "dev-secret"  # TODO: replace with os.environ.get("SECRET_KEY") in production
@@ -148,9 +150,56 @@ def profile():
     )
 
 
-@app.route("/expenses/add")
+@app.route("/analytics")
+def analytics():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    return render_template("analytics.html")
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    if request.method == "GET":
+        return render_template("add_expense.html", categories=VALID_CATEGORIES)
+
+    amount_str  = request.form.get("amount",      "").strip()
+    category    = request.form.get("category",    "").strip()
+    date_str    = request.form.get("date",        "").strip()
+    description = request.form.get("description", "").strip()
+
+    def redisplay(error):
+        return render_template(
+            "add_expense.html",
+            categories=VALID_CATEGORIES,
+            error=error,
+            amount=amount_str,
+            category=category,
+            date=date_str,
+            description=description,
+        )
+
+    if len(description) > 500:
+        return redisplay("Description must be 500 characters or fewer.")
+
+    try:
+        amount = float(amount_str)
+        if amount <= 0 or amount > 1_000_000:
+            raise ValueError
+    except (ValueError, TypeError):
+        return redisplay("Amount must be between ₹0.01 and ₹10,00,000.")
+
+    try:
+        datetime.strptime(date_str, "%Y-%m-%d")
+    except ValueError:
+        return redisplay("Enter a valid date (YYYY-MM-DD).")
+
+    if category not in VALID_CATEGORIES:
+        return redisplay("Select a valid category.")
+
+    insert_expense(session["user_id"], amount, category, date_str, description or None)
+    return redirect(url_for("profile", success=1))
 
 
 @app.route("/expenses/<int:id>/edit")
