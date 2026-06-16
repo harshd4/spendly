@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from datetime import datetime
 from flask import Flask, render_template, request, session, redirect, url_for, abort
@@ -128,7 +129,7 @@ def register():
 
     session["user_id"] = user_id
     session["user_name"] = name
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -169,11 +170,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-
-@app.route("/dashboard")
-def dashboard():
-    return "Dashboard — coming soon"
 
 
 @app.route("/logout")
@@ -302,4 +298,5 @@ def delete_expense(expense_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    port = int(os.environ.get("PORT", 5001))
+    app.run(debug=False, host="0.0.0.0", port=port)
